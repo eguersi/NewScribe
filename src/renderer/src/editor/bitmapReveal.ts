@@ -1,6 +1,7 @@
 import type { SceneElement } from '@shared/project'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
+import { drawCroppedImage } from './imageOutline'
 import { buildRectScribble, buildSpanScribble, scanlineSpans, type Polyline, type Span } from '@shared/geometry'
 import { drawChartElement } from './chart'
 import { drawMindMapElement } from './mindmap'
@@ -148,7 +149,7 @@ export function drawBitmapElement(
     const source = element.kind === 'image' ? imageForElement(element, assets[element.assetId]) : null
     if (source) {
       // 已完成的状态直接画原图，避免经过一次中间画布再放大。
-      ctx.drawImage(source, -width / 2, -height / 2, width, height)
+      drawCroppedImage(ctx, source, element)
     } else {
       ctx.drawImage(full, -width / 2, -height / 2, width, height)
     }
@@ -190,7 +191,7 @@ export function drawBitmapElement(
 
   ctx.save()
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
-  ctx.drawImage(result, -width / 2, -height / 2, width, height)
+  drawCroppedImage(ctx, result, element)
   ctx.restore()
 
   if (p > 0 && p < 1 && handPoint) {
@@ -257,8 +258,8 @@ export function drawUnfoldElement(
   ctx.clip()
   ctx.rotate(-angle)
   // 已完成展开的图片直接画原图，避免低分辨率中间画布被放大。
-  if (source) ctx.drawImage(source, left, top, width, height)
-  else if (full) ctx.drawImage(full, left, top, width, height)
+  if (source) drawCroppedImage(ctx, source, element)
+  else if (full) drawCroppedImage(ctx, full, element)
   ctx.restore()
   ctx.restore()
 }
