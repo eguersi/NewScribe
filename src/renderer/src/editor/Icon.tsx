@@ -81,6 +81,7 @@ export type IconName =
   | 'qrcode'
   | 'translate'
   | 'rectangle'
+  | 'crop'
   | 'triangle'
   | 'parallelogram'
   | 'trapezoid'

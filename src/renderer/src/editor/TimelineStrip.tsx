@@ -263,7 +263,7 @@ export function TimelineStrip({ onPreviewFrom }: { onPreviewFrom: (id: string) =
                 setMenu(null)
               }}
             >
-              <Icon name="rectangle" />裁剪
+              <Icon name="crop" />裁剪
             </button>
           )}
           <div className="context-submenu">

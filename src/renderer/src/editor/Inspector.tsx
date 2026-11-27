@@ -1378,7 +1378,7 @@ export function Inspector({
                   )
                 }
               >
-                <Icon name="rectangle" />裁剪图片
+                <Icon name="crop" />裁剪图片
               </button>
               <p className="hint small">非破坏性裁剪，只改变画面显示和导出，不修改原图文件。</p>
             </section>

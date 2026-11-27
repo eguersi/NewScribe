@@ -898,7 +898,7 @@ export function CanvasStage({
                 }
               }}
             >
-              <Icon name="rectangle" />裁剪
+              <Icon name="crop" />裁剪
             </button>
           )}
           {menuElement && (menuElement.kind === 'image' || menuElement.kind === 'svg') && (
