@@ -2,11 +2,20 @@ import type { Project, SceneElement } from '@shared/project'
 import type { Timeline } from '@shared/timeline'
 
 const cache = new Map<string, HTMLVideoElement>()
+const readiness = new WeakSet<HTMLVideoElement>()
 
 function sourceUrl(source: string): string {
   if (/^(https?:|file:|blob:|data:)/i.test(source)) return source
   const normalized = source.replace(/\\/g, '/').replace(/^\/+/, '')
   return `file:///${normalized}`
+}
+
+function mimeForVideo(source: string): string {
+  const ext = source.split(/[?#]/)[0].split('.').pop()?.toLowerCase()
+  if (ext === 'webm') return 'video/webm'
+  if (ext === 'ogv') return 'video/ogg'
+  if (ext === 'mov') return 'video/quicktime'
+  return 'video/mp4'
 }
 
 function getVideo(source: string): HTMLVideoElement {
@@ -19,8 +28,33 @@ function getVideo(source: string): HTMLVideoElement {
   video.playsInline = true
   video.muted = true
   video.loop = false
-  video.src = sourceUrl(source)
-  video.load()
+  const src = sourceUrl(source)
+  if (/^(https?:|blob:|data:|file:)/i.test(source)) {
+    video.src = src
+    video.load()
+  } else {
+    // 本地路径在开发模式下不能直接以 file:// 载入；读成临时 Blob 仅供播放，
+    // 工程和 .nspkg 仍然只保存路径。
+    void window.newscribe.fs
+      .readBinary(source)
+      .then((bytes) => {
+        const blob = new Blob([bytes], { type: mimeForVideo(source) })
+        video.src = URL.createObjectURL(blob)
+        video.load()
+      })
+      .catch(() => {
+        window.dispatchEvent(new Event('newscribe:video-ready'))
+      })
+  }
+  if (!readiness.has(video)) {
+    readiness.add(video)
+    const notify = (): void => {
+      window.dispatchEvent(new Event('newscribe:video-ready'))
+    }
+    video.addEventListener('loadeddata', notify, { once: true })
+    video.addEventListener('canplay', notify, { once: true })
+    video.addEventListener('error', notify, { once: true })
+  }
   cache.set(source, video)
   return video
 }
@@ -34,12 +68,22 @@ export function videoLocalTime(
   if (!spec) return 0
   const start = timeline.timing[element.id]?.appearStart ?? 0
   const offset = Math.max(0, sceneTime - start) + Math.max(0, spec.start)
+  const stopAt =
+    spec.stopMode === 'hold-end'
+      ? timeline.timing[element.id]?.holdEnd
+      : spec.stopMode === 'transition'
+        ? timeline.timing[element.id]?.disappearStart
+        : undefined
+  const sceneOffset = stopAt === undefined
+    ? offset - Math.max(0, spec.start)
+    : Math.min(offset - Math.max(0, spec.start), Math.max(0, stopAt - start))
+  const limited = sceneOffset + Math.max(0, spec.start)
   const duration = getVideo(spec.source).duration
   if (Number.isFinite(duration) && duration > 0) {
-    if (spec.loop) return offset % duration
-    return Math.min(duration, offset)
+    if (spec.loop) return limited % duration
+    return Math.min(duration, limited)
   }
-  return offset
+  return limited
 }
 
 export function drawVideoElement(

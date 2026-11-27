@@ -87,7 +87,9 @@
             <h2 id="assets">6. Importing images, SVG and audio<a class="heading-anchor" href="#assets" aria-label="复制本段链接">#</a></h2>
 <p>NewScribe supports PNG, JPG/JPEG, WebP, GIF, BMP, AVIF and <span class="icon-term"><a href="04-assets-svg.html#svg">SVG</a></span>. The first six are bitmaps; SVG is vector.</p>
 <p>After importing, you can adjust position, size, rotation, opacity, appearance and <span class="icon-term"><a href="06-animation.html#camera"><img class="inline-icon" src="../assets/icons/camera-frame.svg" alt="" loading="lazy">camera</a></span>.</p>
-<p>GIF and animated WebP keep their frames. Animated SVG is not supported reliably; complex SVG animation can produce incorrect previews. Use a static SVG when possible.</p>
+<p>Images and SVG can be cropped from the element panel or the context menu. Cropping is non-destructive: it changes display and export only, not the source file.</p>
+<p>GIF and animated WebP keep their frames. Animated SVG has limited support: it is static by default, and the element panel can enable the SVG's own declarative animation. NewScribe does not control how that animation plays.</p>
+<p>Insert a linked video from Other → Video. It supports a local file or a network URL and does not write video bytes into the project. Only the picture is included in this version; video audio is not mixed into export yet.</p>
 <p>Audio formats: MP3, WAV, M4A, AAC, OGG and FLAC. You can use two audio tracks, adjust volume, fades, loop or play once. Audio trimming and detailed audio editing are not available in NewScribe.</p>
 <h3 id="drag-paste-and-shortcuts">Drag, paste and shortcuts<a class="heading-anchor" href="#drag-paste-and-shortcuts" aria-label="复制本段链接">#</a></h3>
 <p>You can drag images and audio from the file manager into NewScribe. On Windows, <code>.lnk</code> shortcuts are resolved to their target assets.</p>

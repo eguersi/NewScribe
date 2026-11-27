@@ -33,8 +33,10 @@ import './editor.css'
 
 const IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'svg']
 const AUDIO_EXTENSIONS = ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac']
+const VIDEO_EXTENSIONS = ['mp4', 'webm', 'ogv', 'mov', 'm4v']
 const IMAGE_EXT = new Set(IMAGE_EXTENSIONS)
 const AUDIO_EXT = new Set(AUDIO_EXTENSIONS)
+const VIDEO_EXT = new Set(VIDEO_EXTENSIONS)
 
 function loadRecents(): RecentProject[] {
   try {
@@ -70,7 +72,7 @@ async function placeAsset(
   if (runtime.asset.svgAnimated) {
     window.dispatchEvent(
       new CustomEvent('newscribe:toast', {
-        detail: '检测到 SVG 声明式动画，当前版本暂不支持播放'
+        detail: 'SVG 动画支持有限，可在元素面板选择是否启用声明式动画'
       })
     )
   }
@@ -730,6 +732,15 @@ export function Editor() {
           } catch (error) {
             notify(`导入音乐失败：${error instanceof Error ? error.message : String(error)}`)
           }
+        }
+        continue
+      }
+
+      if (VIDEO_EXT.has(extension)) {
+        if (targetPath) {
+          useEditorStore.getState().addVideo(targetPath, 'file', name)
+        } else {
+          notify('视频只支持链入本地文件或网络 URL')
         }
         continue
       }

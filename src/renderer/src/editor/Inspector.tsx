@@ -252,6 +252,7 @@ function elementTabInfo(element: SceneElement | null, multi: boolean): { icon: I
     math: { icon: 'epsilon', label: '公式' },
     molecule: { icon: 'benzene', label: '分子结构' },
     ipa: { icon: 'ipa', label: 'IPA' },
+    video: { icon: 'video', label: '视频' },
     mask: { icon: 'mask', label: '蒙版' }
   }
   return map[element.kind] ?? { icon: 'atom', label: '元素' }
@@ -1170,8 +1171,19 @@ export function Inspector({
 
           {selected.kind === 'svg' && animatedSvg && (
             <section className="panel">
-              <h3 className="panel-title">播放</h3>
-              <p className="hint">该SVG文件存在声明式动画，当前版本暂不支持播放。</p>
+              <h3 className="panel-title">SVG 动画</h3>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={selected.svgAnimate === true}
+                  onChange={(event) => update({ svgAnimate: event.target.checked })}
+                />
+                <span>启用 SVG 声明式动画</span>
+              </label>
+              <p className="hint small">
+                默认关闭，SVG 固定在静态画面。启用后会按 SVG 自身的动画播放；由于 SVG 控制播放的代码过于复杂，
+                NewScribe 当前暂不支持控制播放方式。
+              </p>
             </section>
           )}
 
@@ -1342,6 +1354,26 @@ export function Inspector({
                   />
                   <span>静音</span>
                 </label>
+                <label className="field">
+                  <span className="field-label">停止播放</span>
+                  <span className="field-input">
+                    <select
+                      value={video.stopMode ?? 'hold-end'}
+                      onChange={(event) =>
+                        update({
+                          video: {
+                            ...video,
+                            stopMode: event.target.value as 'never' | 'hold-end' | 'transition'
+                          }
+                        })
+                      }
+                    >
+                      <option value="never">不停止</option>
+                      <option value="hold-end">元素暂停结束后停止</option>
+                      <option value="transition">切换后停止</option>
+                    </select>
+                  </span>
+                </label>
                 {!video.muted && (
                   <label className="field">
                     <span className="field-label">音量 {Math.round(video.volume * 100)}%</span>
@@ -1384,7 +1416,7 @@ export function Inspector({
             </section>
           )}
 
-          {selected.kind === 'image' && (
+          {(selected.kind === 'image' || selected.kind === 'video') && (
             <section className="panel">
               <h3 className="panel-title">轮廓描边</h3>
               <label className="check-row">

@@ -321,6 +321,10 @@ const EN: Record<string, string> = {
   绑定: 'Associate',
   关闭Esc: 'Close (Esc)',
   播放: 'Play',
+  SVG动画: 'SVG animation',
+  启用SVG声明式动画: 'Enable SVG declarative animation',
+  默认关闭SVG固定在静态画面启用后会按SVG自身的动画播放由于SVG控制播放的代码过于复杂NewScribe当前暂不支持控制播放方式:
+    'Off by default, so the SVG stays static. When enabled, the SVG plays its own animation. Because SVG playback code can be very complex, NewScribe does not currently support controlling playback.',
   '该SVG文件存在声明式动画，当前版本暂不支持播放。':
     'This SVG contains declarative animation, which is not supported in this version.',
   '检测到 SVG 声明式动画，当前版本暂不支持播放':

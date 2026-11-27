@@ -361,6 +361,7 @@ export function renderScene(input: SceneRenderInput): void {
         ctx.fillStyle = '#111820'
         ctx.fillRect(-element.width / 2, -element.height / 2, element.width, element.height)
       }
+      drawImageOutline(ctx, element)
       ctx.globalAlpha = 1
     } else if (image) {
       ctx.globalAlpha = opacity
@@ -376,7 +377,7 @@ export function renderScene(input: SceneRenderInput): void {
     }
     ctx.restore()
 
-    if (!image && element.kind !== 'text' && element.kind !== 'qr' && element.kind !== 'table' && element.kind !== 'mindmap' && element.kind !== 'shape' && element.kind !== 'math' && element.kind !== 'molecule' && element.kind !== 'ipa') {
+    if (!image && element.kind !== 'text' && element.kind !== 'qr' && element.kind !== 'table' && element.kind !== 'mindmap' && element.kind !== 'shape' && element.kind !== 'math' && element.kind !== 'molecule' && element.kind !== 'ipa' && element.kind !== 'video') {
       ctx.fillStyle = 'rgba(255,107,107,0.9)'
       ctx.font = '12px "Microsoft YaHei", sans-serif'
       ctx.textAlign = 'center'

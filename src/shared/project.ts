@@ -376,6 +376,8 @@ export interface VideoSpec {
   volume: number
   /** 视频内起始偏移（秒） */
   start: number
+  /** 元素停留结束后停止 / 切换后停止 / 不停止 */
+  stopMode: 'never' | 'hold-end' | 'transition'
 }
 
 export interface SceneElement {
@@ -407,6 +409,8 @@ export interface SceneElement {
   mask?: MaskSpec
   /** 覆盖 SVG 内部文字字体；空 = 使用 SVG 自带字体 */
   svgFontFamily?: string
+  /** 是否启用 SVG 自带的声明式动画；默认 false，静态显示 */
+  svgAnimate?: boolean
   /** 描绘时只描边，走完路径后直接显示成品 */
   strokeOnly?: boolean
   /** 图片轮廓描边 */
@@ -569,7 +573,8 @@ export function createVideoElement(
       loop: false,
       muted: true,
       volume: 1,
-      start: 0
+      start: 0,
+      stopMode: 'hold-end'
     }
   }
 }

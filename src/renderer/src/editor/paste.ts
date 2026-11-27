@@ -194,6 +194,11 @@ export async function pasteExternal(): Promise<void> {
   }
 
   if (snapshot.text && snapshot.text.trim()) {
+    const pastedText = snapshot.text.trim()
+    if (/^(?:https?:\/\/|file:\/\/\/|[a-zA-Z]:[\\/]|\/).*\.(?:mp4|webm|ogv|mov|m4v)(?:[?#].*)?$/i.test(pastedText)) {
+      store.addVideo(pastedText, /^https?:/i.test(pastedText) ? 'url' : 'file')
+      return
+    }
     if (isSvgMarkup(snapshot.text)) {
       try {
         const bytes = new TextEncoder().encode(snapshot.text.replace(/^\uFEFF/, '').trim())
@@ -207,7 +212,7 @@ export async function pasteExternal(): Promise<void> {
         store.addElement(withCurrentCamera(createElementFromAsset(runtime.asset, rect), store))
         toast(
           runtime.asset.svgAnimated
-            ? '检测到 SVG 声明式动画，当前版本暂不支持播放'
+            ? 'SVG 动画支持有限，可在元素面板选择是否启用声明式动画'
             : '已经识别 SVG 代码'
         )
         return

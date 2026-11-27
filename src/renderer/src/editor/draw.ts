@@ -448,7 +448,7 @@ export function drawDrawElementLegacy(
     if (image) {
       ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
       drawCroppedImage(ctx, image, element)
-      if (element.kind === 'image') drawImageOutline(ctx, element)
+      if (element.kind === 'image' || element.kind === 'video') drawImageOutline(ctx, element)
       ctx.globalAlpha = 1
     }
     ctx.restore()
@@ -631,7 +631,7 @@ function drawScratchFull(
   if (p >= 1 - 1e-6) {
     ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
     drawCroppedImage(ctx, image, element)
-    if (element.kind === 'image') drawImageOutline(ctx, element)
+    if (element.kind === 'image' || element.kind === 'video') drawImageOutline(ctx, element)
     ctx.globalAlpha = 1
     ctx.restore()
     return
@@ -696,7 +696,7 @@ function drawScratchFull(
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
   drawCroppedImage(ctx, result.canvas, element)
-  if (element.kind === 'image') drawImageOutline(ctx, element)
+  if (element.kind === 'image' || element.kind === 'video') drawImageOutline(ctx, element)
   ctx.globalAlpha = 1
 
   if (perfEnabled) {
@@ -817,7 +817,7 @@ export function drawDrawElement(
   if (p >= 1 - 1e-6) {
     ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
     drawCroppedImage(ctx, image, element)
-    if (element.kind === 'image') drawImageOutline(ctx, element)
+    if (element.kind === 'image' || element.kind === 'video') drawImageOutline(ctx, element)
     ctx.globalAlpha = 1
     if (perfEnabled) {
       drawPerf.drawMs += performance.now() - startedAt
@@ -947,7 +947,7 @@ export function drawDrawElement(
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
   drawCroppedImage(ctx, result.canvas, element)
-  if (element.kind === 'image') drawImageOutline(ctx, element)
+  if (element.kind === 'image' || element.kind === 'video') drawImageOutline(ctx, element)
   ctx.globalAlpha = 1
 
   const hand = element.hand && element.hand !== 'none' ? resolveHand(element.hand, element.handHeight) : null

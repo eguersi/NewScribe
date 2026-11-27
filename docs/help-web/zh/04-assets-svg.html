@@ -89,7 +89,9 @@
 <h3 id="图片">图片<a class="heading-anchor" href="#图片" aria-label="复制本段链接">#</a></h3>
 <p>NewScribe 支持 PNG、JPG/JPEG、WebP、GIF、BMP、AVIF 和 <span class="icon-term"><a href="04-assets-svg.html#svg">SVG</a></span>。其中PNG、JPG/JPEG、WebP、GIF、BMP、AVIF 均为位图，SVG为矢量图。使用矢量图可以获得更好的动画效果。</p>
 <p>导入后可以调整位置、大小、旋转、透明度、出现方式和<span class="icon-term"><a href="06-animation.html#camera"><img class="inline-icon" src="../assets/icons/camera-frame.svg" alt="" loading="lazy">镜头</a></span>。</p>
-<p>GIF 和动态 WebP 会保留动态帧，导出时按动画帧使用。当前版本尚不支持有动态效果的svg（如鹈鹕骑自行车），因为svg代码中的动画部分过于复杂。建议使用静态的svg，动态svg容易出现各种异常，如<span class="icon-term"><a href="11-export.html#preview"><img class="inline-icon" src="../assets/icons/preview.svg" alt="" loading="lazy">预览</a></span>与显示不一致等等。</p>
+<p>图片和 SVG 可以在元素面板或右键菜单中裁剪。裁剪是非破坏性的，只改变画面显示和导出，不会修改原图文件。</p>
+<p>GIF 和动态 WebP 会保留动态帧，导出时按动画帧使用。动态 SVG 支持有限：默认静态显示，元素面板可以启用 SVG 自身的声明式动画；NewScribe 暂不支持控制它的播放方式。</p>
+<p>视频从「其他 → 视频」链入，支持本地文件或网络 URL，不把视频字节写入工程。视频只有画面参与当前版本，音频暂不混入导出。</p>
 <h3 id="音频">音频<a class="heading-anchor" href="#音频" aria-label="复制本段链接">#</a></h3>
 <p>支持 MP3、WAV、M4A、AAC、OGG 和 FLAC。</p>
 <p>可以导入背景音乐，调整音量、淡入淡出、循环方式和播放一次。目前仅支持最多两条音轨，暂时不支持裁剪、编辑音轨。</p>

@@ -19,6 +19,8 @@ export interface AssetRuntime {
   animation?: AssetAnimation
   /** 按字体覆盖重新栅格化的 SVG 图片 */
   svgFontImages?: Map<string, HTMLImageElement>
+  /** 关闭声明式动画后的静态 SVG 图片 */
+  svgStaticImage?: HTMLImageElement
 }
 
 const MIME_BY_EXT: Record<string, string> = {
@@ -87,7 +89,10 @@ export function imageForElement(
 ): HTMLImageElement | null {
   if (!runtime) return null
   if (element.kind === 'svg' && element.svgFontFamily) {
-    return runtime.svgFontImages?.get(element.svgFontFamily) ?? runtime.image
+    return runtime.svgFontImages?.get(element.svgFontFamily) ?? runtime.svgStaticImage ?? runtime.image
+  }
+  if (element.kind === 'svg' && element.svgAnimate !== true) {
+    return runtime.svgStaticImage ?? runtime.image
   }
   return runtime.image
 }
@@ -148,7 +153,7 @@ function hasSvgDeclarativeAnimation(source: string): boolean {
     if (document.querySelector('parsererror')) return false
     if (
       document.querySelector(
-        'animate, animateTransform, animateMotion, animateColor, set'
+        'animate, animateTransform, animateMotion, animateColor, set, discard, script'
       )
     ) {
       return true
@@ -165,6 +170,41 @@ function hasSvgDeclarativeAnimation(source: string): boolean {
   } catch {
     return false
   }
+}
+
+function freezeSvgSource(source: string): string {
+  const document = new DOMParser().parseFromString(source, 'image/svg+xml')
+  if (document.querySelector('parsererror')) return source
+  for (const node of Array.from(
+    document.querySelectorAll(
+      'animate, animateTransform, animateMotion, animateColor, set, discard, script'
+    )
+  )) {
+    node.remove()
+  }
+  for (const style of Array.from(document.querySelectorAll('style'))) {
+    style.textContent = (style.textContent ?? '')
+      .replace(/@keyframes[\s\S]*?\}\s*\}/gi, '')
+      .replace(/(?:^|[;{])\s*(?:-webkit-)?animation(?:-[a-z-]+)?\s*:[^;}]*/gi, '$1')
+  }
+  for (const element of Array.from(document.querySelectorAll('[style]'))) {
+    const style = element.getAttribute('style') ?? ''
+    element.setAttribute(
+      'style',
+      style.replace(/(?:^|;)\s*(?:-webkit-)?animation(?:-[a-z-]+)?\s*:[^;]*/gi, '')
+    )
+  }
+  return new XMLSerializer().serializeToString(document)
+}
+
+function loadSvgImage(source: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+    const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml' }))
+    image.onload = () => resolve(image)
+    image.onerror = () => reject(new Error('SVG 静态化失败'))
+    image.src = url
+  })
 }
 
 /**
@@ -294,6 +334,15 @@ export async function createAssetRuntime(input: {
 
   const hash = await sha256Hex(input.bytes)
   const animation = svg ? null : await decodeAnimatedImage(input.bytes, mime)
+  const svgAnimated = svg ? hasSvgDeclarativeAnimation(svgSource) : false
+  let svgStaticImage: HTMLImageElement | undefined
+  if (svg && svgAnimated) {
+    try {
+      svgStaticImage = await loadSvgImage(freezeSvgSource(svgSource))
+    } catch {
+      // 静态化失败时退回普通 SVG 图片
+    }
+  }
   const asset: Asset = {
     id: crypto.randomUUID(),
     kind: svg ? 'svg' : 'image',
@@ -306,11 +355,11 @@ export async function createAssetRuntime(input: {
     originalPath: input.originalPath,
     animated: Boolean(animation),
     frameCount: animation?.frames.length ?? 1,
-    svgAnimated: svg ? hasSvgDeclarativeAnimation(svgSource) : false,
+    svgAnimated,
     svgHasText: svg ? hasSvgText(svgSource) : false
   }
 
-  return { asset, bytes: input.bytes, blobUrl, image, animation: animation ?? undefined }
+  return { asset, bytes: input.bytes, blobUrl, image, animation: animation ?? undefined, svgStaticImage }
 }
 
 export async function createAudioRuntime(input: {

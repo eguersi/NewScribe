@@ -571,6 +571,7 @@ export function renderPreviewFrame(input: PreviewFrameInput): void {
         ctx.fillStyle = '#111820'
         ctx.fillRect(-element.width / 2, -element.height / 2, element.width, element.height)
       }
+      drawImageOutline(ctx, element)
       ctx.restore()
       continue
     }
