@@ -1308,6 +1308,7 @@ export function Inspector({
                   <Icon name="folder-open" />选择本地视频
                 </button>
                 <p className="hint small">视频只记录链接，不嵌入工程或 .nspkg。移动原文件后需要重新选择。</p>
+                <p className="hint small">当前版本按画面帧渲染视频，不混入视频音频。</p>
                 <div className="field-row">
                   <label className="field">
                     <span className="field-label">填充</span>
