@@ -965,6 +965,7 @@ export function Editor() {
                 <div className="shape-menu-grid">
                   {([
                     ['rectangle', '矩形', 'rectangle'],
+                    ['rounded_rectangle', '圆角矩形', 'rectangle'],
                     ['triangle', '三角形', 'triangle'],
                     ['parallelogram', '平行四边形', 'parallelogram'],
                     ['trapezoid', '梯形', 'trapezoid'],

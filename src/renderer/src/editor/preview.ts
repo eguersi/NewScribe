@@ -2,6 +2,7 @@ import type { Project } from '@shared/project'
 import { sampleTimeline, type Timeline } from '@shared/timeline'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
+import { drawImageOutline } from './imageOutline'
 import { drawDrawElement, getDrawPlan } from './draw'
 import { drawTextElement } from './text'
 import { drawChartElement } from './chart'
@@ -607,6 +608,7 @@ export function renderPreviewFrame(input: PreviewFrameInput): void {
     const image = animatedFrame ?? imageForElement(element, asset)
     if (image) {
       ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+      if (element.kind === 'image') drawImageOutline(ctx, element)
     }
     ctx.restore()
     } finally {

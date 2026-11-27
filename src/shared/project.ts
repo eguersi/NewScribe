@@ -124,6 +124,7 @@ export function defaultMath(): MathSpec {
 
 export type ShapeKind =
   | 'rectangle'
+  | 'rounded_rectangle'
   | 'triangle'
   | 'parallelogram'
   | 'trapezoid'
@@ -160,6 +161,16 @@ export interface ShapeSpec {
 export function defaultShape(kind: ShapeKind, points?: ShapePoint[]): ShapeSpec {
   const templates: Record<ShapeKind, ShapePoint[]> = {
     rectangle: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }],
+    rounded_rectangle: [
+      { x: 0.16, y: 0, in: { x: 0, y: 0 } },
+      { x: 0.84, y: 0, out: { x: 1, y: 0 } },
+      { x: 1, y: 0.16, in: { x: 1, y: 0 } },
+      { x: 1, y: 0.84, out: { x: 1, y: 1 } },
+      { x: 0.84, y: 1, in: { x: 1, y: 1 } },
+      { x: 0.16, y: 1, out: { x: 0, y: 1 } },
+      { x: 0, y: 0.84, in: { x: 0, y: 1 } },
+      { x: 0, y: 0.16, out: { x: 0, y: 0 } }
+    ],
     triangle: [{ x: 0.5, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }],
     parallelogram: [{ x: 0.22, y: 0 }, { x: 1, y: 0 }, { x: 0.78, y: 1 }, { x: 0, y: 1 }],
     trapezoid: [{ x: 0.22, y: 0 }, { x: 0.78, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }],
@@ -340,6 +351,12 @@ export interface MaskSpec {
   targetId?: string
 }
 
+export interface ImageOutline {
+  enabled: boolean
+  width: number
+  color: string
+}
+
 export interface SceneElement {
   id: string
   assetId: string
@@ -371,6 +388,8 @@ export interface SceneElement {
   svgFontFamily?: string
   /** 描绘时只描边，走完路径后直接显示成品 */
   strokeOnly?: boolean
+  /** 图片轮廓描边 */
+  imageOutline?: ImageOutline
   /** 内置手势高度 */
   handHeight?: number
   /** 手势大小模式：随镜头缩放 / 固定屏幕大小 */

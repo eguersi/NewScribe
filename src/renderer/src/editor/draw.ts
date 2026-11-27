@@ -10,6 +10,7 @@ import {
 } from '@shared/geometry'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
+import { drawImageOutline } from './imageOutline'
 import { parseSvgForDrawing } from './svg'
 import { getBuiltinHand, getBuiltinHandImage, getHandConfig, getHandDrawHeight, getHandImage } from './hands'
 
@@ -447,6 +448,7 @@ export function drawDrawElementLegacy(
     if (image) {
       ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
       ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+      if (element.kind === 'image') drawImageOutline(ctx, element)
       ctx.globalAlpha = 1
     }
     ctx.restore()
@@ -629,6 +631,7 @@ function drawScratchFull(
   if (p >= 1 - 1e-6) {
     ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
     ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+    if (element.kind === 'image') drawImageOutline(ctx, element)
     ctx.globalAlpha = 1
     ctx.restore()
     return
@@ -693,6 +696,7 @@ function drawScratchFull(
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
   ctx.drawImage(result.canvas, -element.width / 2, -element.height / 2, element.width, element.height)
+  if (element.kind === 'image') drawImageOutline(ctx, element)
   ctx.globalAlpha = 1
 
   if (perfEnabled) {
@@ -813,6 +817,7 @@ export function drawDrawElement(
   if (p >= 1 - 1e-6) {
     ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
     ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+    if (element.kind === 'image') drawImageOutline(ctx, element)
     ctx.globalAlpha = 1
     if (perfEnabled) {
       drawPerf.drawMs += performance.now() - startedAt
@@ -856,7 +861,7 @@ export function drawDrawElement(
     maskStates.set(element.id, state)
   }
 
-  // 往回拖时优先从最近的关键帧快照恢复，而不是从 0 重画
+  // 往回拖时优先从最近的时间点快照恢复，而不是从 0 重画
   if (p < state.p - 1e-6) {
     let checkpoint: MaskCheckpoint | null = null
     for (const item of state.checkpoints) {
@@ -942,6 +947,7 @@ export function drawDrawElement(
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
   ctx.drawImage(result.canvas, -element.width / 2, -element.height / 2, element.width, element.height)
+  if (element.kind === 'image') drawImageOutline(ctx, element)
   ctx.globalAlpha = 1
 
   const hand = element.hand && element.hand !== 'none' ? resolveHand(element.hand, element.handHeight) : null

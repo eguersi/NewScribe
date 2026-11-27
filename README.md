@@ -44,12 +44,13 @@ NewScribe 是一个**本地优先**的手绘白板动画工作台。它不替你
 
 - **图片与 SVG**：导入、拖放、缩放、旋转、水平翻转
 - **逐笔动画**：矢量描绘沿 SVG 路径描边再填充；位图描绘按内容区域涂抹
-- **手势与镜头**：手绘手势、镜头固定、缩放、平移和关键帧
+- **手势与镜头**：手绘手势、镜头固定、缩放和平移
 - **文字与排版**：字体、字号、颜色、粗斜体、下划线、删除线、对齐、打字机
 - **图表**：折线图、条形图、饼图
 - **表格**：单元格编辑、表头、字体、边框、对齐，可导出 CSV
 - **二维码**：内容、纠错、前后景色、透明背景，可导出 PNG
-- **图形**：矩形、三角形、平行四边形、梯形、圆形、星形、爱心、箭头和不规则图形；内置节点/贝塞尔编辑器，可导出 SVG
+- **图形**：矩形、圆角矩形、三角形、平行四边形、梯形、圆形、星形、爱心、箭头和不规则图形；内置节点/贝塞尔编辑器，可导出 SVG
+- **图片轮廓**：可为图片开启轮廓描边，调整宽度和颜色
 - **公式**：MathJax，支持 LaTeX、物理公式和 mhchem 化学式
 - **国际音标**：X-SAMPA 自动转换为 IPA
 - **分子结构**：RDKit WASM，SMILES 输入，内置常用模板
@@ -123,10 +124,6 @@ Windows 和 macOS 的打包配置在 [`electron-builder.yml`](electron-builder.y
 - 中文帮助：<https://eguersi.github.io/NewScribe/help-web/zh/index.html>
 - English help：<https://eguersi.github.io/NewScribe/help-web/en/index.html>
 
-官网和帮助由 GitHub Pages 发布。仓库的 Pages Source 需要设为 **GitHub Actions**；`docs/index.html` 是官网首页，`docs/help-web/` 是帮助页面。
-
-如果 GitHub Actions 的 Pages 部署一直失败，也可以改用更稳妥的静态部署方式：`Settings → Pages → Build and deployment → Deploy from a branch`，分支选 `main`，目录选 `/docs`。`docs/.nojekyll` 已加入，避免 Jekyll 处理静态资源。
-
 帮助网页也可以直接打开：
 
 ```text
@@ -145,7 +142,7 @@ src/
 build/           图标、安装器资源和 macOS 打包钩子
 docs/            官网和静态帮助网页
 scripts/         安装辅助脚本
-.github/         GitHub Pages 工作流
+.github/         GitHub 自动化
 ```
 
 ## 技术栈
@@ -166,7 +163,6 @@ scripts/         安装辅助脚本
 - 素材和工程默认保存在本地
 - 当前 Windows 安装器由 NSIS 生成，安装时可选关联 `.scribe` 和创建桌面快捷方式
 - macOS 打包会使用 `build/afterPack.cjs` 做无证书时的 ad-hoc 签名；正式发布仍需 Developer ID 和公证
-- 更新时需要同步 GitHub 仓库和本地测试目录 `NewScribe`；本地测试目录可能包含测试素材和日志，不应直接提交
 
 ## 许可证与致谢
 

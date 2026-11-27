@@ -2,6 +2,7 @@ import type { Project, SceneElement } from '@shared/project'
 import type { ViewportState } from './store'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
+import { drawImageOutline } from './imageOutline'
 import { drawTextElement } from './text'
 import { drawChartElement } from './chart'
 import { drawQrElement } from './qr'
@@ -357,6 +358,7 @@ export function renderScene(input: SceneRenderInput): void {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+      if (element.kind === 'image') drawImageOutline(ctx, element)
     } else {
       ctx.strokeStyle = 'rgba(255,107,107,0.9)'
       ctx.lineWidth = 2 / viewport.scale

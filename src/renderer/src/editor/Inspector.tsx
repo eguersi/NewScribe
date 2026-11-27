@@ -1262,6 +1262,64 @@ export function Inspector({
             </section>
           )}
 
+          {selected.kind === 'image' && (
+            <section className="panel">
+              <h3 className="panel-title">轮廓描边</h3>
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  checked={selected.imageOutline?.enabled ?? false}
+                  onChange={(event) =>
+                    update({
+                      imageOutline: {
+                        enabled: event.target.checked,
+                        width: selected.imageOutline?.width ?? 4,
+                        color: selected.imageOutline?.color ?? '#2b2f3a'
+                      }
+                    })
+                  }
+                />
+                <span>显示轮廓</span>
+              </label>
+              {selected.imageOutline?.enabled && (
+                <>
+                  <div className="field-row">
+                    <NumberField
+                      label="轮廓粗细"
+                      value={selected.imageOutline.width}
+                      min={1}
+                      max={40}
+                      onChange={(width) =>
+                        update({
+                          imageOutline: {
+                            enabled: true,
+                            color: selected.imageOutline?.color ?? '#2b2f3a',
+                            width
+                          }
+                        })
+                      }
+                    />
+                  </div>
+                  <label className="field">
+                    <span className="field-label">轮廓颜色</span>
+                    <ColorField
+                      value={selected.imageOutline.color}
+                      onChange={(color) =>
+                        update({
+                          imageOutline: {
+                            enabled: true,
+                            width: selected.imageOutline?.width ?? 4,
+                            color
+                          }
+                        })
+                      }
+                    />
+                  </label>
+                </>
+              )}
+            </section>
+          )}
+
           {selected.kind === 'image' && animatedImage && (
             <section className="panel">
               <h3 className="panel-title">播放</h3>
