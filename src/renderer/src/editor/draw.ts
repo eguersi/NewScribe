@@ -10,7 +10,7 @@ import {
 } from '@shared/geometry'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
-import { drawImageOutline } from './imageOutline'
+import { drawCroppedImage, drawImageOutline } from './imageOutline'
 import { parseSvgForDrawing } from './svg'
 import { getBuiltinHand, getBuiltinHandImage, getHandConfig, getHandDrawHeight, getHandImage } from './hands'
 
@@ -447,7 +447,7 @@ export function drawDrawElementLegacy(
     const image = imageForElement(element, asset)
     if (image) {
       ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
-      ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+      drawCroppedImage(ctx, image, element)
       if (element.kind === 'image') drawImageOutline(ctx, element)
       ctx.globalAlpha = 1
     }
@@ -630,7 +630,7 @@ function drawScratchFull(
 
   if (p >= 1 - 1e-6) {
     ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
-    ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+    drawCroppedImage(ctx, image, element)
     if (element.kind === 'image') drawImageOutline(ctx, element)
     ctx.globalAlpha = 1
     ctx.restore()
@@ -695,7 +695,7 @@ function drawScratchFull(
   rctx.globalCompositeOperation = 'source-over'
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
-  ctx.drawImage(result.canvas, -element.width / 2, -element.height / 2, element.width, element.height)
+  drawCroppedImage(ctx, result.canvas, element)
   if (element.kind === 'image') drawImageOutline(ctx, element)
   ctx.globalAlpha = 1
 
@@ -816,7 +816,7 @@ export function drawDrawElement(
 
   if (p >= 1 - 1e-6) {
     ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
-    ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+    drawCroppedImage(ctx, image, element)
     if (element.kind === 'image') drawImageOutline(ctx, element)
     ctx.globalAlpha = 1
     if (perfEnabled) {
@@ -946,7 +946,7 @@ export function drawDrawElement(
   rctx.globalCompositeOperation = 'source-over'
 
   ctx.globalAlpha = Math.max(0, Math.min(1, opacity))
-  ctx.drawImage(result.canvas, -element.width / 2, -element.height / 2, element.width, element.height)
+  drawCroppedImage(ctx, result.canvas, element)
   if (element.kind === 'image') drawImageOutline(ctx, element)
   ctx.globalAlpha = 1
 

@@ -1262,6 +1262,127 @@ export function Inspector({
             </section>
           )}
 
+          {selected.kind === 'video' && selected.video && (() => {
+            const video = selected.video
+            return (
+              <section className="panel">
+                <h3 className="panel-title">视频</h3>
+                <label className="field">
+                  <span className="field-label">视频地址</span>
+                  <input
+                    className="text-input"
+                    value={video.source}
+                    onChange={(event) => {
+                      const source = event.target.value
+                      update({
+                        video: {
+                          ...video,
+                          source,
+                          sourceType: /^https?:/i.test(source) ? 'url' : 'file'
+                        }
+                      })
+                    }}
+                  />
+                </label>
+                <button
+                  className="mini-btn"
+                  onClick={() => {
+                    void (async () => {
+                      const paths = await window.newscribe.openDialog({
+                        title: '选择视频',
+                        filters: [{ name: '视频', extensions: ['mp4', 'webm', 'ogv', 'mov', 'm4v'] }]
+                      })
+                      if (paths[0]) {
+                        update({
+                          video: {
+                            ...video,
+                            source: paths[0],
+                            sourceType: 'file',
+                            name: window.newscribe.path.basename(paths[0])
+                          }
+                        })
+                      }
+                    })()
+                  }}
+                >
+                  <Icon name="folder-open" />选择本地视频
+                </button>
+                <p className="hint small">视频只记录链接，不嵌入工程或 .nspkg。移动原文件后需要重新选择。</p>
+                <div className="field-row">
+                  <label className="field">
+                    <span className="field-label">填充</span>
+                    <span className="field-input">
+                      <select
+                        value={video.fit}
+                        onChange={(event) =>
+                          update({ video: { ...video, fit: event.target.value as 'contain' | 'cover' | 'stretch' } })
+                        }
+                      >
+                        <option value="contain">完整显示</option>
+                        <option value="cover">填满裁剪</option>
+                        <option value="stretch">拉伸</option>
+                      </select>
+                    </span>
+                  </label>
+                </div>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={video.loop}
+                    onChange={(event) => update({ video: { ...video, loop: event.target.checked } })}
+                  />
+                  <span>循环播放</span>
+                </label>
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={video.muted}
+                    onChange={(event) => update({ video: { ...video, muted: event.target.checked } })}
+                  />
+                  <span>静音</span>
+                </label>
+                {!video.muted && (
+                  <label className="field">
+                    <span className="field-label">音量 {Math.round(video.volume * 100)}%</span>
+                    <input
+                      className="range-input"
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(video.volume * 100)}
+                      onChange={(event) => update({ video: { ...video, volume: Number(event.target.value) / 100 } })}
+                    />
+                  </label>
+                )}
+                <NumberField
+                  label="起始偏移"
+                  value={video.start}
+                  min={0}
+                  step={0.1}
+                  suffix="秒"
+                  onChange={(start) => update({ video: { ...video, start } })}
+                />
+              </section>
+            )
+          })()}
+
+          {(selected.kind === 'image' || selected.kind === 'svg') && (
+            <section className="panel">
+              <h3 className="panel-title">裁剪</h3>
+              <button
+                className="wide-btn"
+                onClick={() =>
+                  window.dispatchEvent(
+                    new CustomEvent('newscribe:crop-element', { detail: selected.id })
+                  )
+                }
+              >
+                <Icon name="rectangle" />裁剪图片
+              </button>
+              <p className="hint small">非破坏性裁剪，只改变画面显示和导出，不修改原图文件。</p>
+            </section>
+          )}
+
           {selected.kind === 'image' && (
             <section className="panel">
               <h3 className="panel-title">轮廓描边</h3>

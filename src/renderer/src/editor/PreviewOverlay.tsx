@@ -7,6 +7,7 @@ import { ensureDrawPlans } from './draw'
 import { drawPerf, resetDrawPerf, setDrawPerfEnabled } from './draw'
 import { gainAt } from './export'
 import { formatTime, renderPreviewFrame } from './preview'
+import { seekVideoElements } from './video'
 import { Icon } from './Icon'
 import { translate, useLanguage } from './i18n'
 
@@ -120,6 +121,7 @@ export function PreviewOverlay(props: PreviewOverlayProps) {
     canvas.height = Math.round(size.height * dpr)
     const ctx = canvas.getContext('2d')
     if (!ctx) return
+    void seekVideoElements(project, timeline, time)
     const startedAt = performance.now()
     renderPreviewFrame({
       ctx,

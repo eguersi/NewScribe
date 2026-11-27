@@ -2,7 +2,7 @@ import type { Project } from '@shared/project'
 import { sampleTimeline, type Timeline } from '@shared/timeline'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
-import { drawImageOutline } from './imageOutline'
+import { drawCroppedImage, drawImageOutline } from './imageOutline'
 import { drawDrawElement, getDrawPlan } from './draw'
 import { drawTextElement } from './text'
 import { drawChartElement } from './chart'
@@ -17,6 +17,7 @@ import { drawIpaElement } from './ipa'
 import { drawBackgroundImage } from './background'
 import { drawPaperTexture } from './texture'
 import { imageFrameAt, imagePlayWindow } from './animation'
+import { drawVideoElement, videoLocalTime } from './video'
 import { applyGlobalMasks, clipOutsideMasks, eraseMasks, maskAppliesTo, maskMode, type MaskVisual } from './mask'
 
 export interface PreviewFrameInput {
@@ -557,6 +558,22 @@ export function renderPreviewFrame(input: PreviewFrameInput): void {
       ctx.restore()
       continue
     }
+
+    if (element.kind === 'video') {
+      ctx.save()
+      ctx.globalAlpha = clamp01(alpha * opacity * lifeAlpha)
+      ctx.translate(centerX + offsetX, centerY + offsetY)
+      ctx.rotate((element.rotation * Math.PI) / 180 + extraRotation)
+      if (element.flipX) ctx.scale(-1, 1)
+      ctx.scale(extraScale, extraScale)
+      const drawn = drawVideoElement(ctx, element, videoLocalTime(element, timeline, time))
+      if (!drawn) {
+        ctx.fillStyle = '#111820'
+        ctx.fillRect(-element.width / 2, -element.height / 2, element.width, element.height)
+      }
+      ctx.restore()
+      continue
+    }
     const asset = assets[element.assetId]
     if (!asset) continue
 
@@ -607,7 +624,7 @@ export function renderPreviewFrame(input: PreviewFrameInput): void {
     }
     const image = animatedFrame ?? imageForElement(element, asset)
     if (image) {
-      ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+      drawCroppedImage(ctx, image, element)
       if (element.kind === 'image') drawImageOutline(ctx, element)
     }
     ctx.restore()

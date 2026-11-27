@@ -118,6 +118,7 @@ export function TimelineStrip({ onPreviewFrom }: { onPreviewFrom: (id: string) =
             const isMolecule = element.kind === 'molecule'
             const isIpa = element.kind === 'ipa'
             const isMask = element.kind === 'mask'
+            const isVideo = element.kind === 'video'
             const total = element.appear.duration + element.hold + element.transition.duration
             const width = Math.min(320, Math.max(150, 150 + total * 18))
             return (
@@ -176,6 +177,8 @@ export function TimelineStrip({ onPreviewFrom }: { onPreviewFrom: (id: string) =
                     <span className="clip-text-mark">音</span>
                   ) : isMask ? (
                     <span className="clip-text-mark">蒙</span>
+                  ) : isVideo ? (
+                    <span className="clip-text-mark">▶</span>
                   ) : isText ? (
                     <span className="clip-text-mark">T</span>
                   ) : runtime ? (
@@ -205,7 +208,9 @@ export function TimelineStrip({ onPreviewFrom }: { onPreviewFrom: (id: string) =
                                     ? element.ipa?.xsampa.trim().slice(0, 18) || 'IPA'
                                     : isMask
                                       ? '蒙版'
-                                      : isText
+                                      : isVideo
+                                        ? element.video?.name || '视频'
+                                        : isText
                               ? element.text?.content.trim().slice(0, 14) || '文字元素'
                               : runtime?.asset.name ?? '素材丢失'}
                   </span>
@@ -246,6 +251,21 @@ export function TimelineStrip({ onPreviewFrom }: { onPreviewFrom: (id: string) =
           >
             <Icon name="image" />替换元素…
           </button>
+          {elements.find(
+            (element) =>
+              element.id === menu.id && (element.kind === 'image' || element.kind === 'svg')
+          ) && (
+            <button
+              onClick={() => {
+                window.dispatchEvent(
+                  new CustomEvent('newscribe:crop-element', { detail: menu.id })
+                )
+                setMenu(null)
+              }}
+            >
+              <Icon name="rectangle" />裁剪
+            </button>
+          )}
           <div className="context-submenu">
             <button>
               <span className="context-icon-spacer" /><span>挪动到</span><span className="context-arrow">›</span>

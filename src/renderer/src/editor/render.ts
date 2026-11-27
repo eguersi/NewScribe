@@ -2,7 +2,8 @@ import type { Project, SceneElement } from '@shared/project'
 import type { ViewportState } from './store'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
-import { drawImageOutline } from './imageOutline'
+import { drawCroppedImage, drawImageOutline } from './imageOutline'
+import { drawVideoElement } from './video'
 import { drawTextElement } from './text'
 import { drawChartElement } from './chart'
 import { drawQrElement } from './qr'
@@ -353,11 +354,19 @@ export function renderScene(input: SceneRenderInput): void {
       drawMoleculeElement(ctx, element, 1, opacity)
     } else if (element.kind === 'ipa') {
       drawIpaElement(ctx, element, 1, opacity)
+    } else if (element.kind === 'video') {
+      ctx.globalAlpha = opacity
+      const drawn = drawVideoElement(ctx, element, element.video?.start ?? 0)
+      if (!drawn) {
+        ctx.fillStyle = '#111820'
+        ctx.fillRect(-element.width / 2, -element.height / 2, element.width, element.height)
+      }
+      ctx.globalAlpha = 1
     } else if (image) {
       ctx.globalAlpha = opacity
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
-      ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+      drawCroppedImage(ctx, image, element)
       if (element.kind === 'image') drawImageOutline(ctx, element)
     } else {
       ctx.strokeStyle = 'rgba(255,107,107,0.9)'

@@ -357,10 +357,31 @@ export interface ImageOutline {
   color: string
 }
 
+export interface ImageCrop {
+  /** 0..1，相对于原图 */
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface VideoSpec {
+  /** 链入视频路径或 URL，不存入工程字节 */
+  source: string
+  sourceType: 'file' | 'url'
+  name: string
+  fit: 'contain' | 'cover' | 'stretch'
+  loop: boolean
+  muted: boolean
+  volume: number
+  /** 视频内起始偏移（秒） */
+  start: number
+}
+
 export interface SceneElement {
   id: string
   assetId: string
-  kind: 'image' | 'svg' | 'text' | 'chart' | 'qr' | 'table' | 'mindmap' | 'shape' | 'math' | 'molecule' | 'ipa' | 'mask'
+  kind: 'image' | 'svg' | 'text' | 'chart' | 'qr' | 'table' | 'mindmap' | 'shape' | 'math' | 'molecule' | 'ipa' | 'mask' | 'video'
   /** 未旋转时的左上角（世界坐标） */
   x: number
   y: number
@@ -390,6 +411,10 @@ export interface SceneElement {
   strokeOnly?: boolean
   /** 图片轮廓描边 */
   imageOutline?: ImageOutline
+  /** 非破坏性裁剪，只影响显示和导出 */
+  crop?: ImageCrop
+  /** 链入视频；不复制视频字节到工程 */
+  video?: VideoSpec
   /** 内置手势高度 */
   handHeight?: number
   /** 手势大小模式：随镜头缩放 / 固定屏幕大小 */
@@ -504,6 +529,48 @@ export function createElementFromAsset(
     hold: 1.5,
     disappear: 0,
     transition: { duration: 1, easing: 'easeInOut' }
+  }
+}
+
+export function createVideoElement(
+  project: Project,
+  source: string,
+  sourceType: 'file' | 'url',
+  name = ''
+): SceneElement {
+  const width = Math.min(960, project.canvas.width * 0.72)
+  const height = (width * 9) / 16
+  return {
+    id: crypto.randomUUID(),
+    assetId: '',
+    kind: 'video',
+    x: (project.canvas.width - width) / 2,
+    y: (project.canvas.height - height) / 2,
+    width,
+    height,
+    rotation: 0,
+    flipX: false,
+    opacity: 1,
+    hand: 'none',
+    camera: {
+      x: project.canvas.width / 2,
+      y: project.canvas.height / 2,
+      zoom: 1
+    },
+    appear: { kind: 'fade', duration: 0.6, easing: 'easeOut' },
+    hold: 4,
+    disappear: 0,
+    transition: { duration: 1, easing: 'easeInOut' },
+    video: {
+      source,
+      sourceType,
+      name: name || source.split(/[\\/]/).pop() || 'video',
+      fit: 'contain',
+      loop: false,
+      muted: true,
+      volume: 1,
+      start: 0
+    }
   }
 }
 

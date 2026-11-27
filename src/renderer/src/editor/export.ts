@@ -3,6 +3,7 @@ import { buildTimeline } from '@shared/timeline'
 import type { AssetRuntime } from './assets'
 import { ensureDrawPlans } from './draw'
 import { renderPreviewFrame } from './preview'
+import { seekVideoElements } from './video'
 
 export type ExportPhase = 'prepare' | 'audio' | 'video' | 'mux' | 'done'
 
@@ -261,6 +262,7 @@ export async function exportProject(options: ExportOptions): Promise<ArrayBuffer
 
     const time = index / fps
     if (index === frames - 1) log(stamp(`last frame render start ${index}/${frames}`))
+    await seekVideoElements(project, timeline, time)
     renderPreviewFrame({
       ctx,
       width,

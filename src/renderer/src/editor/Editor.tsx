@@ -20,6 +20,7 @@ import { exportProject } from './export'
 import { Inspector } from './Inspector'
 import { PreferencesDialog } from './PreferencesDialog'
 import { ShapeEditorDialog } from './ShapeEditorDialog'
+import { CropDialog } from './CropDialog'
 import { PreviewOverlay } from './PreviewOverlay'
 import { TimelineStrip } from './TimelineStrip'
 import { openProject, openProjectPath, relinkAsset, saveProject, type ProjectFormat } from './persistence'
@@ -134,6 +135,7 @@ export function Editor() {
   const future = useEditorStore((state) => state.future)
 
   const [toast, setToast] = useState<string | null>(null)
+  const [cropId, setCropId] = useState<string | null>(null)
   const [zoomTip, setZoomTip] = useState<{ left: number; top: number; text: string } | null>(null)
   const zoomTipTimer = useRef<number | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -179,6 +181,15 @@ export function Editor() {
   }, [])
 
   useEffect(() => startClipboardObserver(), [])
+
+  useEffect(() => {
+    const onCrop = (event: Event): void => {
+      const id = (event as CustomEvent<string>).detail
+      if (id) setCropId(id)
+    }
+    window.addEventListener('newscribe:crop-element', onCrop)
+    return () => window.removeEventListener('newscribe:crop-element', onCrop)
+  }, [])
 
   useEffect(() => {
     // Commit a pending inspector edit before another element can become the
@@ -385,6 +396,19 @@ export function Editor() {
     const timeline = buildTimeline(state.project)
     const start = fromId ? (timeline.timing[fromId]?.appearStart ?? 0) : 0
     setPreview({ start, autoPlay: true })
+  }
+
+  const handleAddVideo = async (): Promise<void> => {
+    const paths = await window.newscribe.openDialog({
+      title: '选择视频',
+      filters: [{ name: '视频', extensions: ['mp4', 'webm', 'ogv', 'mov', 'm4v'] }]
+    })
+    if (paths[0]) {
+      useEditorStore.getState().addVideo(paths[0], 'file')
+      return
+    }
+    const url = window.prompt('输入视频 URL（MP4 / WebM）')
+    if (url?.trim()) useEditorStore.getState().addVideo(url.trim(), 'url')
   }
 
   useEffect(() => {
@@ -836,6 +860,7 @@ export function Editor() {
   }, [fullscreen])
 
   const selected = project.elements.find((element) => element.id === selectedId)
+  const cropElement = project.elements.find((element) => element.id === cropId)
   const themeCurrentLabel =
     settings.theme === 'dark' ? '深色模式' : settings.theme === 'light' ? '浅色模式' : '自动模式'
   const nextTheme =
@@ -1035,6 +1060,9 @@ export function Editor() {
             </button>
             {toolbarMenu === 'other' && (
               <div className="toolbar-menu" style={menuPos ? { left: menuPos.left, top: menuPos.top } : undefined}>
+                <button onClick={() => { void handleAddVideo(); setToolbarMenu(null) }}>
+                  <Icon name="video" /><span>视频</span>
+                </button>
                 <button onClick={() => { useEditorStore.getState().addMath(); setToolbarMenu(null) }}>
                   <Icon name="epsilon" /><span>公式</span>
                 </button>
@@ -1323,6 +1351,17 @@ export function Editor() {
         />
       )}
       {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+      {cropElement && (
+        <CropDialog
+          element={cropElement}
+          imageUrl={assets[cropElement.assetId]?.blobUrl ?? ''}
+          onCancel={() => setCropId(null)}
+          onApply={(crop) => {
+            useEditorStore.getState().updateElement(cropElement.id, { crop })
+            setCropId(null)
+          }}
+        />
+      )}
       {shapeEditorId && (
         <ShapeEditorDialog elementId={shapeEditorId} onClose={() => closeShapeEditor()} />
       )}

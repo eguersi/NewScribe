@@ -7,6 +7,7 @@ import {
   createMindMapElement,
   createShapeElement,
   createMathElement,
+  createVideoElement,
   createMoleculeElement,
   createIpaElement,
   createMaskElement,
@@ -150,6 +151,7 @@ interface EditorStore {
   registerAsset(runtime: AssetRuntime): void
   addElement(element: SceneElement): void
   addChart(kind?: 'line' | 'bar' | 'pie'): void
+  addVideo(source: string, sourceType: 'file' | 'url', name?: string): void
   addQr(): void
   addTable(): void
   addMindMap(): void
@@ -343,6 +345,23 @@ export const useEditorStore = create<EditorStore>((set, get) => ({
       createChartElement(state.project, kind),
       width,
       width * 0.62,
+      context.centerX,
+      context.centerY
+    )
+    get().addElement(element)
+  },
+
+  addVideo: (source, sourceType, name = '') => {
+    const state = get()
+    const context = creationContext(state.project, state.viewSize, state.viewport)
+    const width = Math.min(
+      state.project.canvas.width * 0.9,
+      (context.screenWidth * 0.58) / context.scale
+    )
+    const element = fitNewElement(
+      createVideoElement(state.project, source, sourceType, name),
+      width,
+      (width * 9) / 16,
       context.centerX,
       context.centerY
     )

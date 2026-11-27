@@ -893,6 +893,19 @@ export function CanvasStage({
               onClick={() => {
                 const id = menu.elementId
                 setMenu(null)
+                if (id) {
+                  window.dispatchEvent(new CustomEvent('newscribe:crop-element', { detail: id }))
+                }
+              }}
+            >
+              <Icon name="rectangle" />裁剪
+            </button>
+          )}
+          {menuElement && (menuElement.kind === 'image' || menuElement.kind === 'svg') && (
+            <button
+              onClick={() => {
+                const id = menu.elementId
+                setMenu(null)
                 if (id) void exportElementImage(id)
               }}
             >
