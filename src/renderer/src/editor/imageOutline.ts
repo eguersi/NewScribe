@@ -12,6 +12,22 @@ export function sourceSize(image: CanvasImageSource): { width: number; height: n
   return { width: sized.width ?? 1, height: sized.height ?? 1 }
 }
 
+export function clipImageCrop(
+  ctx: CanvasRenderingContext2D,
+  element: SceneElement
+): void {
+  const crop = element.crop
+  if (!crop) return
+  ctx.beginPath()
+  ctx.rect(
+    -element.width / 2 + crop.x * element.width,
+    -element.height / 2 + crop.y * element.height,
+    Math.max(0.001, crop.width * element.width),
+    Math.max(0.001, crop.height * element.height)
+  )
+  ctx.clip()
+}
+
 export function drawCroppedImage(
   ctx: CanvasRenderingContext2D,
   image: CanvasImageSource,
@@ -22,12 +38,10 @@ export function drawCroppedImage(
     ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
     return
   }
-  const source = sourceSize(image)
-  const sx = Math.max(0, Math.min(1, crop.x)) * source.width
-  const sy = Math.max(0, Math.min(1, crop.y)) * source.height
-  const sw = Math.max(0.001, Math.min(1 - crop.x, crop.width)) * source.width
-  const sh = Math.max(0.001, Math.min(1 - crop.y, crop.height)) * source.height
-  ctx.drawImage(image, sx, sy, sw, sh, -element.width / 2, -element.height / 2, element.width, element.height)
+  ctx.save()
+  clipImageCrop(ctx, element)
+  ctx.drawImage(image, -element.width / 2, -element.height / 2, element.width, element.height)
+  ctx.restore()
 }
 
 /** Draw an optional outline around an image element in its local coordinate space. */

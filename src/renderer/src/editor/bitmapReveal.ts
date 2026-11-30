@@ -1,7 +1,7 @@
 import type { SceneElement } from '@shared/project'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
-import { drawCroppedImage } from './imageOutline'
+import { clipImageCrop, drawCroppedImage } from './imageOutline'
 import { buildRectScribble, buildSpanScribble, scanlineSpans, type Polyline, type Span } from '@shared/geometry'
 import { drawChartElement } from './chart'
 import { drawMindMapElement } from './mindmap'
@@ -72,6 +72,7 @@ export function drawBitmapElement(
   alpha: number,
   worldScale = 1
 ): void {
+  clipImageCrop(ctx, element)
   const pixelScale = Math.max(
     2,
     Math.min(
@@ -231,6 +232,7 @@ export function drawUnfoldElement(
   alpha: number,
   worldScale = 1
 ): void {
+  clipImageCrop(ctx, element)
   const pixelScale = Math.max(
     2,
     Math.min(
