@@ -10,7 +10,7 @@ import {
 } from '@shared/geometry'
 import type { AssetRuntime } from './assets'
 import { imageForElement } from './assets'
-import { drawCroppedImage, drawImageOutline } from './imageOutline'
+import { clipImageCrop, drawCroppedImage, drawImageOutline } from './imageOutline'
 import { parseSvgForDrawing } from './svg'
 import { getBuiltinHand, getBuiltinHandImage, getHandConfig, getHandDrawHeight, getHandImage } from './hands'
 
@@ -441,6 +441,7 @@ export function drawDrawElementLegacy(
   ctx.translate(centerX, centerY)
   ctx.rotate((element.rotation * Math.PI) / 180)
   if (element.flipX) ctx.scale(-1, 1)
+  clipImageCrop(ctx, element)
 
   // 描绘完成的那一帧直接画完整图，保证不会留下没涂到的缝
   if (p >= 1 - 1e-6) {
@@ -622,6 +623,7 @@ function drawScratchFull(
   ctx.translate(centerX, centerY)
   ctx.rotate((element.rotation * Math.PI) / 180)
   if (element.flipX) ctx.scale(-1, 1)
+  clipImageCrop(ctx, element)
 
   if (!image) {
     ctx.restore()
@@ -808,6 +810,7 @@ export function drawDrawElement(
   ctx.rotate((element.rotation * Math.PI) / 180 + extraRotation)
   ctx.scale(extraScale, extraScale)
   if (element.flipX) ctx.scale(-1, 1)
+  clipImageCrop(ctx, element)
 
   if (!image) {
     ctx.restore()
