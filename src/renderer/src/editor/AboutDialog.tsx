@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react'
 import { useLanguage } from './i18n'
 
-const aboutUrl = new URL('../assets/about-panel.png', import.meta.url).href
+const windowsAboutUrl = new URL('../assets/about-panel.png', import.meta.url).href
+const macAboutUrl = new URL('../assets/about-panel-mac.webp', import.meta.url).href
+const linuxAboutUrl = new URL('../assets/about-panel-linux.webp', import.meta.url).href
 const welcomeUrl = new URL('../assets/welcome.svg', import.meta.url).href
 
 export function AboutDialog({ onClose }: { onClose: () => void }) {
   const language = useLanguage()
   const [welcomePreview, setWelcomePreview] = useState(false)
   const [version, setVersion] = useState('0.1.1')
+  const [platform, setPlatform] = useState<string>('win32')
   const en = language === 'en'
   useEffect(() => {
-    void window.newscribe.getAppInfo().then((info) => setVersion(info.appVersion))
+    void window.newscribe.getAppInfo().then((info) => {
+      setVersion(info.appVersion)
+      setPlatform(info.platform)
+    })
   }, [])
+  const isMac = platform === 'darwin'
+  const isLinux = platform === 'linux'
+  const aboutUrl = isMac ? macAboutUrl : isLinux ? linuxAboutUrl : windowsAboutUrl
+  const panelClass = `about-panel${isMac ? ' about-panel-mac' : isLinux ? ' about-panel-linux' : ''}`
   const openHelp = (): void => {
     void window.newscribe.openHelp(en ? 'en' : 'zh')
   }
@@ -31,9 +41,15 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="modal-backdrop about-backdrop">
-      <div className="about-panel">
+      <div className={panelClass}>
         <img src={aboutUrl} alt="" className="about-panel-art" />
-        <button className="about-close-icon" onClick={onClose} aria-label={en ? 'Close' : '关闭'}>×</button>
+        <button
+          className={`about-close-icon${isMac ? ' about-close-mac' : ''}`}
+          onClick={onClose}
+          aria-label={en ? 'Close' : '关闭'}
+        >
+          {isMac ? '' : '×'}
+        </button>
         <div className="about-panel-content">
           <p className="about-panel-sub">
             {en ? 'Hand-drawn whiteboard animation studio' : '手绘白板动画工作台'}

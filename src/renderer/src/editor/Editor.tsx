@@ -781,7 +781,30 @@ export function Editor() {
     delete: () => useEditorStore.getState().deleteSelected(),
     'select-all': () => useEditorStore.getState().selectAll(),
     help: () => void window.newscribe.openHelp(settings.language),
-    'check-updates': () => void window.newscribe.openExternal('https://github.com/eguersi/NewScribe/releases'),
+    'check-updates': () => {
+      void (async () => {
+        const result = await window.newscribe.checkForUpdates()
+        if (result.error) {
+          notify(`检查更新失败：${result.error}`)
+          return
+        }
+        if (!result.latestVersion) {
+          notify('GitHub Releases 暂时没有可用的正式版本')
+          return
+        }
+        if (!result.hasUpdate) {
+          notify(`当前已是最新版本 v${result.currentVersion}`)
+          return
+        }
+        if (
+          window.confirm(
+            `发现新版本 v${result.latestVersion}（当前 v${result.currentVersion}）。\n\n打开 GitHub Releases 下载？`
+          )
+        ) {
+          void window.newscribe.openExternal(result.releaseUrl)
+        }
+      })()
+    },
     about: () => setAboutOpen(true),
     preferences: () => {
       setPrefsTab('general')

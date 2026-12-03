@@ -11,7 +11,8 @@ import type {
   DiagnosticsReport,
   OpenDialogRequest,
   RemoteAsset,
-  SaveDialogRequest
+  SaveDialogRequest,
+  UpdateInfo
 } from '../shared/types'
 
 interface LibraryEntry {
@@ -933,6 +934,17 @@ function buildMenu(): void {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }
 
+function compareVersions(a: string, b: string): number {
+  const pa = a.replace(/^v/i, '').split(/[.+-]/).map((part) => Number.parseInt(part, 10) || 0)
+  const pb = b.replace(/^v/i, '').split(/[.+-]/).map((part) => Number.parseInt(part, 10) || 0)
+  const length = Math.max(pa.length, pb.length)
+  for (let index = 0; index < length; index += 1) {
+    const diff = (pa[index] ?? 0) - (pb[index] ?? 0)
+    if (diff !== 0) return diff
+  }
+  return 0
+}
+
 function registerIpc(): void {
   ipcMain.handle('app:info', () => ({
     appVersion: app.getVersion(),
@@ -943,6 +955,51 @@ function registerIpc(): void {
     arch: process.arch,
     locale: app.getLocale()
   }))
+
+  ipcMain.handle('app:check-updates', async (): Promise<UpdateInfo> => {
+    const currentVersion = app.getVersion()
+    const releasesUrl = 'https://github.com/eguersi/NewScribe/releases'
+    try {
+      const response = await net.fetch(
+        'https://api.github.com/repos/eguersi/NewScribe/releases/latest',
+        {
+          headers: {
+            Accept: 'application/vnd.github+json',
+            'User-Agent': 'NewScribe'
+          }
+        }
+      )
+      if (response.status === 404) {
+        return {
+          currentVersion,
+          latestVersion: null,
+          hasUpdate: false,
+          releaseUrl: releasesUrl
+        }
+      }
+      if (!response.ok) throw new Error(`GitHub API ${response.status}`)
+      const release = (await response.json()) as {
+        tag_name?: string
+        name?: string
+        html_url?: string
+      }
+      const latestVersion = (release.tag_name || release.name || '').replace(/^v/i, '') || null
+      return {
+        currentVersion,
+        latestVersion,
+        hasUpdate: latestVersion ? compareVersions(latestVersion, currentVersion) > 0 : false,
+        releaseUrl: release.html_url || releasesUrl
+      }
+    } catch (error) {
+      return {
+        currentVersion,
+        latestVersion: null,
+        hasUpdate: false,
+        releaseUrl: releasesUrl,
+        error: error instanceof Error ? error.message : String(error)
+      }
+    }
+  })
 
   ipcMain.handle('app:open-help', (_event, language: 'zh' | 'en') => {
     openHelpWindow(language === 'en' ? 'en' : 'zh')

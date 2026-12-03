@@ -3619,3 +3619,38 @@ a.about-row-button {
   color: var(--muted);
   font-size: 11px;
 }
+
+/* OS-specific about artwork */
+.about-panel-mac {
+  aspect-ratio: 1451 / 882;
+}
+.about-panel-linux {
+  aspect-ratio: 1427 / 902;
+}
+.about-panel-mac .about-panel-content {
+  top: 35%;
+  left: 11.5%;
+  right: 10%;
+  bottom: 8%;
+}
+.about-panel-linux .about-panel-content {
+  top: 38%;
+  left: 9%;
+  right: 9%;
+  bottom: 8%;
+}
+.about-panel-mac .about-close-icon.about-close-mac {
+  top: calc(21% - 13px);
+  left: calc(12.4% - 13px);
+  right: auto;
+  width: 26px;
+  height: 26px;
+  border: 1px solid #e0443e;
+  background: #ff5f57;
+  color: transparent;
+  font-size: 0;
+  box-shadow: inset 0 0 0 1px rgba(160, 30, 25, 0.15);
+}
+.about-panel-mac .about-close-icon.about-close-mac:hover {
+  background: #ff766e;
+}

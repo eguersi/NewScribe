@@ -32,6 +32,14 @@ export interface AppInfo {
   locale: string
 }
 
+export interface UpdateInfo {
+  currentVersion: string
+  latestVersion: string | null
+  hasUpdate: boolean
+  releaseUrl: string
+  error?: string
+}
+
 export type CheckStatus = 'ok' | 'warn' | 'fail'
 
 export interface CheckResult {
@@ -130,6 +138,7 @@ export interface NewScribeApi {
   downloadWeb(url: string): Promise<ArrayBuffer>
   cacheWebAsset(url: string, name: string): Promise<string>
   openExternal(url: string): Promise<void>
+  checkForUpdates(): Promise<UpdateInfo>
   openHelp(language: 'zh' | 'en'): Promise<void>
   exportProjectAssets(path: string): Promise<{ count: number; target: string } | null>
   trashFile(path: string): Promise<boolean>

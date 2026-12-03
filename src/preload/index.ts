@@ -10,6 +10,7 @@ import type {
 
 const api: NewScribeApi = {
   getAppInfo: () => ipcRenderer.invoke('app:info'),
+  checkForUpdates: () => ipcRenderer.invoke('app:check-updates'),
   finishDiagnostics: (report: DiagnosticsReport) => ipcRenderer.invoke('diagnostics:done', report),
   saveSmokeClip: (data: ArrayBuffer) => ipcRenderer.invoke('diagnostics:clip', data),
   saveExportTest: (data: ArrayBuffer) => ipcRenderer.invoke('export:test', data),
