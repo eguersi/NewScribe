@@ -15,7 +15,12 @@ export function AboutDialog({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     void window.newscribe.getAppInfo().then((info) => {
       setVersion(info.appVersion)
-      setPlatform(info.platform)
+      const forced = localStorage.getItem('newscribe.aboutPlatform')
+      setPlatform(
+        forced === 'darwin' || forced === 'linux' || forced === 'win32'
+          ? forced
+          : info.platform
+      )
     })
   }, [])
   const isMac = platform === 'darwin'
