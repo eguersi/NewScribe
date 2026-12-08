@@ -9,7 +9,7 @@ const welcomeUrl = new URL('../assets/welcome.svg', import.meta.url).href
 export function AboutDialog({ onClose }: { onClose: () => void }) {
   const language = useLanguage()
   const [welcomePreview, setWelcomePreview] = useState(false)
-  const [version, setVersion] = useState('0.1.1')
+  const [version, setVersion] = useState('0.1.2')
   const [platform, setPlatform] = useState<string>('win32')
   const en = language === 'en'
   useEffect(() => {

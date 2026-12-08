@@ -5,7 +5,7 @@
   在画布上摆放素材，用手势、镜头和时间轴把它们画成视频。</p>
 
   <p>
-    <img alt="version" src="https://img.shields.io/badge/version-0.1.1-c8392b">
+    <img alt="version" src="https://img.shields.io/badge/version-0.1.2-c8392b">
     <img alt="license" src="https://img.shields.io/badge/license-MIT-2f7d5c">
     <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-39424e">
     <img alt="electron" src="https://img.shields.io/badge/Electron-45-2b2e3a">
@@ -67,10 +67,13 @@ NewScribe 是一个**本地优先**的手绘白板动画工作台。它不替你
 
 | 平台 | 版本 | 下载 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | 0.1.1 | [NewScribe-0.1.1-windows-x64-setup.exe](https://github.com/eguersi/NewScribe/releases/download/v0.1.1/NewScribe-0.1.1-windows-x64-setup.exe) |
+| Windows 10 / 11 x64 | 0.1.2 | [NewScribe-0.1.2-windows-x64-setup.exe](https://github.com/eguersi/NewScribe/releases/download/v0.1.2/NewScribe-0.1.2-windows-x64-setup.exe) |
+| Windows 11 ARM64 | — | 暂未提供 |
 | macOS Apple Silicon | 0.1.1 | [NewScribe-0.1.1-macos-arm64.dmg](https://github.com/eguersi/NewScribe/releases/download/v0.1.1/NewScribe-0.1.1-macos-arm64.dmg) |
 | macOS Intel | — | 暂未提供 |
 | Linux | — | 尚未打包 |
+
+macOS 0.1.2 尚未构建，下载仍指向 0.1.1。
 
 当前安装包说明：
 

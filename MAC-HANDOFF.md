@@ -4,7 +4,7 @@
 
 ## 当前状态
 
-- 版本：`0.1.1`
+- 版本：`0.1.2`
 - 仓库：<https://github.com/eguersi/NewScribe>
 - Releases：<https://github.com/eguersi/NewScribe/releases>
 - 帮助网站：<https://eguersi.github.io/NewScribe/>
@@ -148,7 +148,7 @@ pnpm dist:mac
 
 打包最后会执行 `build/afterPack.cjs`：没有签名证书时自动给 `.app` 做一次 ad-hoc 签名
 （`codesign --force --deep --sign -`），并校验签名。原因见下一节。DMG 卷名由
-`dmg.title` 控制，当前是 `NewScribe 0.1.1`。
+`dmg.title` 控制，当前是 `NewScribe 0.1.2`。
 
 默认会按当前 Mac 架构构建：
 

@@ -7,13 +7,13 @@
 版本号以 `package.json` 为准：
 
 ```json
-"version": "0.1.1"
+"version": "0.1.2"
 ```
 
 发布标签使用 `v` 前缀：
 
 ```text
-v0.1.1
+v0.1.2
 ```
 
 标签名、安装包文件名、应用内版本号必须一致。
@@ -37,8 +37,8 @@ release/
 需要上传：
 
 ```text
-NewScribe-0.1.1-windows-x64-setup.exe
-NewScribe-0.1.1-windows-x64-portable.exe
+NewScribe-0.1.2-windows-x64-setup.exe
+NewScribe-0.1.2-windows-x64-portable.exe
 ```
 
 `setup.exe` 是安装版，`portable.exe` 是便携版。
@@ -64,15 +64,15 @@ release/
 需要上传：
 
 ```text
-NewScribe-0.1.1-macos-arm64.dmg
-NewScribe-0.1.1-macos-x64.dmg
+NewScribe-0.1.2-macos-arm64.dmg
+NewScribe-0.1.2-macos-x64.dmg
 ```
 
 如果同时生成 ZIP，也可以上传：
 
 ```text
-NewScribe-0.1.1-macos-arm64.zip
-NewScribe-0.1.1-macos-x64.zip
+NewScribe-0.1.2-macos-arm64.zip
+NewScribe-0.1.2-macos-x64.zip
 ```
 
 Apple Silicon 使用 `arm64`，Intel Mac 使用 `x64`。
@@ -100,12 +100,12 @@ NewScribe-<version>-macos-<arch>.zip
 示例：
 
 ```text
-NewScribe-0.1.1-windows-x64-setup.exe
-NewScribe-0.1.1-windows-x64-portable.exe
-NewScribe-0.1.1-macos-arm64.dmg
-NewScribe-0.1.1-macos-x64.dmg
-NewScribe-0.1.1-macos-arm64.zip
-NewScribe-0.1.1-macos-x64.zip
+NewScribe-0.1.2-windows-x64-setup.exe
+NewScribe-0.1.2-windows-x64-portable.exe
+NewScribe-0.1.2-macos-arm64.dmg
+NewScribe-0.1.2-macos-x64.dmg
+NewScribe-0.1.2-macos-arm64.zip
+NewScribe-0.1.2-macos-x64.zip
 ```
 
 不要使用：
@@ -148,9 +148,9 @@ shasum -a 256 -c SHA256SUMS.txt
 ### 网页方式
 
 1. 打开 <https://github.com/eguersi/NewScribe/releases/new>
-2. Tag 填 `v0.1.1`
+2. Tag 填 `v0.1.2`
 3. Target 选 `main`
-4. 标题填 `NewScribe 0.1.1`
+4. 标题填 `NewScribe 0.1.2`
 5. 上传 `release/` 里的安装包和 `SHA256SUMS.txt`
 6. 先保存为 **Draft**，确认文件齐全后再 Publish
 7. 正式版本不要勾选 **Pre-release**
@@ -158,26 +158,26 @@ shasum -a 256 -c SHA256SUMS.txt
 ### GitHub CLI 方式
 
 ```bash
-gh release create v0.1.1 \
-  release/NewScribe-0.1.1-windows-x64-setup.exe \
-  release/NewScribe-0.1.1-windows-x64-portable.exe \
+gh release create v0.1.2 \
+  release/NewScribe-0.1.2-windows-x64-setup.exe \
+  release/NewScribe-0.1.2-windows-x64-portable.exe \
   release/SHA256SUMS.txt \
-  --title "NewScribe 0.1.1" \
+  --title "NewScribe 0.1.2" \
   --generate-notes
 ```
 
 Mac 构建的 DMG 单独上传：
 
 ```bash
-gh release upload v0.1.1 \
-  release/NewScribe-0.1.1-macos-arm64.dmg \
-  release/NewScribe-0.1.1-macos-x64.dmg
+gh release upload v0.1.2 \
+  release/NewScribe-0.1.2-macos-arm64.dmg \
+  release/NewScribe-0.1.2-macos-x64.dmg
 ```
 
 ## Release Notes 模板
 
 ```markdown
-# NewScribe 0.1.1
+# NewScribe 0.1.2
 
 首个公开版本。
 
@@ -192,10 +192,10 @@ gh release upload v0.1.1 \
 
 ## 下载
 
-- Windows 10/11 x64：`NewScribe-0.1.1-windows-x64-setup.exe`
-- Windows 便携版：`NewScribe-0.1.1-windows-x64-portable.exe`
-- macOS Apple Silicon：`NewScribe-0.1.1-macos-arm64.dmg`
-- macOS Intel：`NewScribe-0.1.1-macos-x64.dmg`
+- Windows 10/11 x64：`NewScribe-0.1.2-windows-x64-setup.exe`
+- Windows 便携版：`NewScribe-0.1.2-windows-x64-portable.exe`
+- macOS Apple Silicon：`NewScribe-0.1.2-macos-arm64.dmg`
+- macOS Intel：`NewScribe-0.1.2-macos-x64.dmg`
 
 ## 说明
 
